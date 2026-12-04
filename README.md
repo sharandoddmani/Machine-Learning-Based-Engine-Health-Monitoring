@@ -325,6 +325,31 @@ cuts are learned decision boundaries; neither are manufacturer safety limits.
 Classification scores are uncalibrated. Physical meanings of Class 0 and Class
 1 remain unverified. See the [Stage 9 design guide](docs/decision_tree_explainability.md).
 
+## Run Stage 10 advanced dashboard
+
+Launch the separate advanced dashboard from MATLAB Command Window with
+`app = run_stage10;` or from Windows CMD:
+
+```cmd
+cd /d "C:\Machine Learning-Based Engine Health Monitoring"
+matlab -r "run_stage10"
+```
+
+It combines saved-model inference, Stage 8 statistical references and
+explanations, Stage 9 path traversal, and optional Windows SAPI voice alerts.
+Use **Load Case A** and **Load Case B** to populate and immediately analyze the
+documented software examples. Close safely with `app.Close()` or the window
+close button. Voice API acceptance does not establish that audio was audible.
+See [Stage 10 dashboard guide](docs/advanced_dashboard_user_guide.md),
+[voice architecture](docs/voice_alert_architecture.md), and the
+[Stage 10 verification report](results/reports/stage10_dashboard_report.txt).
+Independent Windows MATLAB verification passed: dashboard construction
+succeeded, the Stage 10 tests were **12 passed, 0 failed, 0 incomplete**
+(29.4818 seconds), and the full suite was **60 passed, 0 failed, 0 incomplete**
+(64.1588 seconds). Code Analyzer reported zero warnings across all seven Stage
+10 MATLAB files. Windows SAPI availability displayed successfully; audible
+playback and batch-mode shutdown still need manual verification.
+
 Final independent Windows MATLAB verification passed after the analyzer
 cleanup: the default run and demonstration passed, Stage 9 tests were **13
 passed, 0 failed, 0 incomplete** (14.5978 seconds), and the full suite was **48

@@ -1,0 +1,247 @@
+STAGE 10 — ADVANCED MATLAB DASHBOARD AND AUTOMATIC VOICE ALERTS
+
+Implementation status: source and documentation implementation complete;
+independent verification required before acceptance.
+
+Baseline integrity
+------------------
+Branch: main
+Baseline commit: fabe24c28c37c30228b03902555e37b0524a8d33
+Initial working tree: clean
+Final model SHA-256: 03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA
+Reference artifact SHA-256: 2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB
+Both hashes matched the required values before implementation. Neither
+artifact was intentionally written or regenerated.
+
+Implemented components
+----------------------
+run_stage10.m launches a separate responsive uifigure dashboard. The dashboard
+uses the saved Stage 5 model loader and prediction, Stage 8 reference loader
+and analyzer, and Stage 9 combined explanation API. It presents six ordered
+inputs, cases, statuses and thresholds, class scores, a decision-path table,
+scrollable explanations, voice controls, and a bounded session history.
+
+Speech uses an optional Windows SAPI COM adapter with asynchronous Speak,
+purge/stop, failure handling, cleanup, and injectable mock backend. Message
+generation and alert signature suppression are reusable MATLAB functions.
+Automatic alerts are anomaly-driven and independent of classification.
+
+Demonstration behavior
+----------------------
+Case A expected from the independently verified Stage 9 baseline: Class 1;
+scores 0.3990863787375495 and 0.6009136212624505; path 1 -> 3 -> 7 -> 12;
+zero anomalies and no automatic abnormal announcement.
+
+Case B expected from the independently verified Stage 9 baseline: Class 0;
+scores 0.5749405233941324 and 0.4250594766058677; path 1 -> 3 -> 7 -> 13 ->
+19; four HIGH statistical anomalies; automatic message names all four and
+suggests lubrication and cooling systems. Visited/anomalous overlap is
+lub_oil_temp and is not causal evidence.
+
+Verification results
+--------------------
+Independent initial Stage 10 regression: 58 passed, 2 failed, 0 incomplete;
+duration 55.6142 seconds. The 48 previous-stage tests passed and 10 of 12 new
+Stage 10 tests passed.
+Initial failure 1 (testCaseBAndDisplays): the generated announcement correctly
+contained all four abnormal sensors, but began "Attention. four..." while the
+assertion expected sentence-initial "Four". The number word had not been
+capitalized after the announcement prefix. Corrected message capitalization.
+Initial failure 2 (testArtifactHashes): certutil returned lowercase
+hexadecimal while verifyEqual compared with uppercase expected strings using
+case-sensitive equality. The actual digests matched exactly ignoring case.
+Corrected the assertion to normalize both complete SHA-256 digests to uppercase.
+These are the initial regression results; post-correction verification remains
+pending.
+Independent MATLAB diagnostic for the second targeted failure:
+testCaseBAndDisplays failed at tests/testStage10Dashboard.m line 39 after
+4.8752 seconds. The expected substring was "Four abnormal sensor readings
+detected". The generated announcement and mock backend message were identical:
+"Attention. Three abnormal sensor readings detected. Lubricating oil pressure,
+Coolant pressure, Lubricating oil temperature, and Coolant temperature are
+above their statistical reference ranges. Please inspect lubrication and
+cooling systems." Both were 1-by-242 MATLAB character arrays. The four listed
+sensor anomalies were correct; the count word was wrong.
+Verified source cause: numberWord used words={zero,one,two,three,four,five,six}
+but indexed words{n}. MATLAB cell indexing starts at one, so count 4 selected
+"three". Corrected to words{n+1}. The message builder now also selects singular
+"abnormal sensor reading detected" for count 1 and plural wording otherwise.
+Regression assertions in the existing testVoiceMessageLowAndMixed cover zero
+suppression, HIGH-only messages for counts 1 through 6, each listed abnormal
+sensor, single LOW grammar, and mixed LOW/HIGH wording. No test function was
+added; Stage 10 remains 12 test functions and the full suite remains 60 tests.
+Second independent post-correction targeted Stage 10 result: 11 passed, 1
+failed, 0 incomplete; duration 19.8423 seconds. The artifact hash test now
+passes. The sole failure is testStage10Dashboard/testCaseBAndDisplays at
+tests/testStage10Dashboard.m line 31: the assertion
+contains(m.Messages{1},'Four abnormal sensor readings detected') returned
+false. Detailed diagnostics remain in the test. After the verified indexing
+correction and expanded count coverage, MATLAB targeted verification was
+attempted in this session but exited before running with "System Error: File
+system inconsistency". Post-correction targeted tests and full regression are
+PENDING independent execution; do not claim a passing result.
+New test functions authored: 12 (plus a mock backend fixture class).
+Complete post-correction Stage 10 regression total: PENDING independent MATLAB
+execution; no 60-pass result is claimed.
+MATLAB Code Analyzer on changed MATLAB files: PENDING post-correction execution.
+GUI smoke test and manual audible speech verification: PENDING.
+git diff --check: passed (no whitespace errors; Git emitted only its usual
+README line-ending normalization notice).
+Final Git status: implementation files are modified/untracked on main; no
+commit or push was performed.
+
+Independent Windows MATLAB verification supplied before final analyzer cleanup
+-------------------------------------------------------------------------------
+The independent Windows run completed successfully after the number-word
+indexing correction and before the seven minor Code Analyzer warning fixes:
+Case B targeted test: 1 passed, 0 failed, 0 incomplete; duration 3.8364 seconds.
+Stage 10 targeted regression: 12 passed, 0 failed, 0 incomplete; duration
+20.7215 seconds. Full regression suite: 60 passed, 0 failed, 0 incomplete;
+duration 53.1634 seconds. Both required artifact hashes matched.
+
+Seven minor Code Analyzer warnings were then identified and addressed in
+buildVoiceAlertMessage.m, createWindowsSpeechBackend.m, and
+createVoiceAlertManager.m. These edits replace equivalent scalar-size checks
+with isscalar and remove unnecessary commas from try/catch syntax while
+preserving cancellation, exception handling, and resource cleanup.
+
+The passing test results above are verified pre-cleanup results. Targeted and
+full regression, Code Analyzer, and artifact hash checks after these cleanup
+edits are pending. The post-cleanup MATLAB attempt exited before running any
+checks with "System Error: File system inconsistency". Manual GUI layout and
+actual audible speech verification remain pending. Stage 10 is not fully
+approved.
+
+Independent Windows CMD verification
+------------------------------------
+From CMD:
+  cd /d "C:\Machine Learning-Based Engine Health Monitoring"
+  matlab -batch "results = runtests('tests/testStage10Dashboard.m'); disp(results); assertSuccess(results)"
+  matlab -batch "results = runtests('tests'); disp(results); assertSuccess(results)"
+
+In MATLAB Command Window, run Stage 10 UI launch smoke test:
+  app = run_stage10; assert(isvalid(app.Figure)); app.Close();
+
+Run Code Analyzer over new/modified MATLAB files from MATLAB Command Window:
+  files = ["run_stage10.m"; "src/alerts/buildVoiceAlertMessage.m"; "src/alerts/createWindowsSpeechBackend.m"; "src/alerts/createVoiceAlertManager.m"; "src/dashboard/createAdvancedEngineDashboard.m"; "tests/MockStage10SpeechBackend.m"; "tests/testStage10Dashboard.m"];
+  for k = 1:numel(files), disp(checkcode(files(k), "-id")); end
+
+Final independent Windows MATLAB verification record (supersedes earlier
+pending verification statements)
+----------------------------------------------------------------------------
+Dashboard construction: PASS. The dashboard was constructed successfully.
+Targeted Stage 10 tests: 12 passed, 0 failed, 0 incomplete; 29.4818 seconds.
+Full regression: 60 passed, 0 failed, 0 incomplete; 64.1588 seconds.
+Code Analyzer: zero warnings across all seven Stage 10 MATLAB files.
+Initial visual inspection: readable dark-mode layout, headings, reference
+thresholds, sensor instructions, and voice controls.
+Windows SAPI availability displayed successfully. Actual audible speech was
+not explicitly confirmed and remains pending manual verification.
+
+The dashboard batch-mode launch/construction commands returned exit status
+0x00000001 during shutdown. Construction succeeded, but the shutdown issue is
+unresolved and requires manual verification. MATLAB desktop launch is
+available using `app = run_stage10;` in the Command Window with the project as
+the Current Folder.
+
+Artifact integrity was independently verified. Final model SHA-256:
+03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA.
+Sensor reference ranges SHA-256:
+2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB.
+Both match the required values and were unchanged.
+
+Automated test success, successful SAPI availability display, and initial
+visual inspection do not establish audible speech or successful batch-mode
+shutdown. Statistical anomalies indicate unusual readings relative to
+training-derived reference ranges; they do not confirm physical engine damage,
+failure, cause, or safety. Earlier interim failures and pending statements
+above are retained as history; this final record reflects the completed
+independent verification supplied for Stage 10.
+
+Verify artifact hashes and whitespace from CMD:
+  certutil -hashfile data\processed\final_engine_model.mat SHA256
+  certutil -hashfile data\processed\sensor_reference_ranges.mat SHA256
+  git diff --check
+  git status -sb
+
+Limitations and scope
+---------------------
+SAPI availability and audio device presence are not assumed. API acceptance
+does not verify audible playback. Stage 8 ranges are statistical references,
+not mechanical safety limits. Class meanings are unverified, scores are
+uncalibrated, and anomalies do not prove damage or root cause. No CAN, ESP32,
+Simulink, or Stage 11 work is included. No commit or push was performed.
+
+Stage 10 visual readability correction
+---------------------------------------
+Manual dashboard verification identified low contrast in sensor status rows,
+dashboard and sensor input headings, clipped instructions, a truncated voice
+alert label, low contrast Windows SAPI status, and chart readability concerns.
+The dashboard now uses a dark canvas and high contrast text, including the
+sensor input panel title and instructions. The form allocates more room for
+wrapped instructions and the automatic voice alert control. Monitoring score
+labels use six decimal places for display only; underlying prediction scores
+and bar data are unchanged. Chart axes, title, labels, and bars are styled for
+contrast. Monitoring, Decision Path, and Alert History tables use dark table
+colors and readable foreground text.
+
+Sensor rows now explicitly receive status-specific cell foreground and
+background styles: WITHIN_RANGE [0.086 0.239 0.169] / [0.95 0.97 0.98], HIGH
+[0.298 0.114 0.141] / [1.0 0.80 0.80], LOW [0.286 0.208 0.067] /
+[1.0 0.89 0.65], and NOT ANALYZED [0.188 0.188 0.188] / [0.82 0.84 0.86].
+This applies to sensor names, readings, thresholds, statuses, and inspection
+areas through row-level MATLAB UI styles.
+
+Post-visual-edit verification
+-----------------------------
+Both artifact hashes were rechecked and match the baseline values above:
+model 03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA;
+reference 2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB.
+The targeted Stage 10 MATLAB test attempt exited at startup with
+"System Error: File system inconsistency" before running tests. Per the
+verification instruction, no further MATLAB startup attempts were made.
+Targeted tests, full regression, and Code Analyzer are pending. GUI checks at
+1366x768 and 1920x1080 also remain pending. git diff --check completed without
+whitespace errors (Git emitted its README line-ending notice). No commit or
+push was performed. Stage 11 was not started; work stops for independent
+verification.
+
+MATLAB R2025b UI property compatibility correction
+---------------------------------------------------
+The requested independent manual dashboard launch failed in
+createAdvancedEngineDashboard.m at the sensor input uipanel constructor:
+MATLAB reported "Unrecognized property FontColor for class Panel". The panel
+title color property is ForegroundColor, so that constructor now uses
+ForegroundColor=ink and retains its bold title and dark BackgroundColor.
+FontColor remains on components whose documented API supports it, including
+uilabel and uicheckbox, and in uistyle for table cell text. uitable's global
+text property remains ForegroundColor. No broad error suppression was added.
+
+The dashboard constructor was reviewed by component type for the R2025b
+styling properties used: uifigure, uipanel, uigridlayout, uilabel, uibutton,
+uicheckbox, uieditfield, uitable, uistyle, uitab, uitabgroup, uitextarea,
+uiaxes, and the bar chart object. No additional incompatible styling
+properties were verified. Dark status row colors, high contrast text, chart
+colors, six-decimal score display, instruction layout, and all three tabs are
+preserved.
+
+After this correction, the requested smoke command
+`matlab -wait -batch "app = run_stage10; waitfor(app.Figure);"` exited before
+MATLAB startup code with "System Error: File system inconsistency". Per the
+startup-error instruction, no further MATLAB attempts were made. Dashboard
+construction, targeted and full regression suites, and Code Analyzer remain
+pending independent Windows verification. The model and reference artifact
+SHA-256 values were rechecked after the change and still match the baseline
+hashes above. No model, data, test, prediction, explanation, or voice behavior
+was changed.
+
+Independent Windows CMD verification after this compatibility correction
+-------------------------------------------------------------------------
+From CMD, in the project directory:
+  matlab -wait -batch "app = run_stage10; waitfor(app.Figure);"
+  matlab -batch "results = runtests('tests/testStage10Dashboard.m'); disp(results); assertSuccess(results)"
+  matlab -batch "results = runtests('tests'); disp(results); assertSuccess(results)"
+
+Run Code Analyzer from MATLAB Command Window:
+  files = ["run_stage10.m"; "src/alerts/buildVoiceAlertMessage.m"; "src/alerts/createWindowsSpeechBackend.m"; "src/alerts/createVoiceAlertManager.m"; "src/dashboard/createAdvancedEngineDashboard.m"; "tests/MockStage10SpeechBackend.m"; "tests/testStage10Dashboard.m"];
+  for k = 1:numel(files), disp(checkcode(files(k), "-id")); end
