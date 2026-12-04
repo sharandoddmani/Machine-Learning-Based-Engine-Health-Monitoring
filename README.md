@@ -39,6 +39,7 @@ MAT file for routine demonstration and verification.
 - [System architecture](docs/system_architecture.md)
 - [User guide](docs/user_guide.md)
 - [Model limitations](docs/model_limitations.md)
+- [Sensor anomaly detection (Stage 8)](docs/sensor_anomaly_detection.md)
 - [Project readiness report](results/reports/project_readiness_report.md)
 
 ## Problem and objectives
@@ -279,6 +280,18 @@ The smoke test exercises the same callbacks as the visible controls.
 This is an academic demonstration for manually entered readings. It has no
 live sensor feed, physical fault interpretation, or calibrated probabilities.
 
+## Run Stage 8
+
+Stage 8 builds independent per-sensor statistical ranges from all rows in the
+publisher training CSV. Run `run_stage8` to save the local reference artifact
+and update the tracked report at `results/reports/sensor_reference_ranges.txt`.
+Then run `run_stage8_demo` to inspect the two existing example readings,
+synthetic software cases, and a default illustrative input. A six-value vector
+in the canonical sensor order can be supplied as `run_stage8_demo([ ... ])`.
+Inference reads the saved reference artifact and does not require either CSV.
+These ranges indicate statistical unusualness only; sensor units and physical
+safety limits remain unverified. See the [Stage 8 guide](docs/sensor_anomaly_detection.md).
+
 ## Run Stage 7 verification
 
 With the saved final artifact and both raw CSVs present, run from normal
@@ -292,7 +305,8 @@ matlab -wait -batch "results = runtests('tests'); disp(results); assertSuccess(r
 The runner verifies the saved model through the Stage 5 demo, runs the Stage 6
 dashboard smoke test, and runs the full suite. Earlier-stage regression tests
 exercise training and scoring without replacing the approved artifact or
-publishing a fresh held-out evaluation. Stage 7 verification is pending.
+publishing a fresh held-out evaluation. Stage 7 verification completed at the
+approved checkpoint: 29 tests passed, with zero failed or incomplete.
 
 ## Project structure
 
@@ -331,4 +345,5 @@ run_stage7.m
 3. **Complete** — Compare classifiers on the frozen validation split and select the Decision Tree.
 4. **Complete** — Refit the locked tree and evaluate it on the publisher test split.
 5. **Complete** — Predict from manually entered sensor readings.
-6. **Implemented, execution pending** — Run the interactive dashboard with the saved model.
+6. **Complete** — Run the interactive dashboard with the saved model.
+7. **Complete** — Detect individual training-derived sensor anomalies and generate inspection-area explanations.

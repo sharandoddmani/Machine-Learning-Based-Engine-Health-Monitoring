@@ -1,0 +1,14 @@
+Stage 8: Training-derived sensor reference ranges
+Rows: 15628
+Source: Publisher training split: data/raw/train.csv
+Source SHA-256: 155db9df2e361b223a3518bda2456cff8ce5b277d7a1dda7dec7f6a255429686
+Method: MATLAB prctile default method (linear interpolation), boundaries at percentiles 5 and 95. All training rows used regardless of class label.
+Sensor units and physical safety limits remain unverified. These are statistical ranges, not fault thresholds.
+
+Feature                            Minimum          Maximum             Mean           StdDev           Median       Lower (5%)      Upper (95%)
+engine_rpm                61 2239 792.2617098 267.3429755 748 444 1323
+lub_oil_pressure          0.003384113 7.265565536 3.307509123 1.024962115 3.16458779 1.93885066 5.064622977
+fuel_pressure             0.003187131 21.13832551 6.651979614 2.761859971 6.194226337 3.111736453 12.20083722
+coolant_pressure          0.002482733 7.478504946 2.341038831 1.040752586 2.173164081 1.08350305 4.458859167
+lub_oil_temp              71.32197369 89.58079551 77.65033446 3.121914216 76.81670831 74.26713164 84.98093851
+coolant_temp              62.44595534 195.5279116 78.43276164 6.220439634 78.34097105 68.40306376 88.63706437
