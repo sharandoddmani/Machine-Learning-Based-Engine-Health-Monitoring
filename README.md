@@ -8,6 +8,31 @@ accuracy **0.659841**, macro F1 **0.596498**, and balanced accuracy **0.597122**
 The dashboard displays numeric classes and uncalibrated scores. Physical class
 meanings and real-world reliability remain unverified.
 
+## Stage 11: automatic virtual sensor simulation
+
+Stage 11 adds seeded, software-only synthetic engine sensor scenarios and
+continuous monitoring through the existing inference, anomaly, explainability,
+and alert-message pipeline. Generated values are for academic demonstration;
+they are not validated physical engine measurements and have no asserted
+physical units. See [automatic simulation](docs/automatic_sensor_simulation.md)
+and [scenario catalog](docs/simulation_scenarios.md).
+
+Run the automatic 60-second mixed demonstration quickly with
+`matlab -batch "run_stage11"`. For a timer-paced run at one-second intervals,
+use `matlab -batch "run_stage11(struct(),true)"`. Run all supported profiles
+with `matlab -batch "run_stage11_demo"`. Stage 11 does not modify the Stage 10
+dashboard, model, reference thresholds, or datasets. Runtime verification is
+recorded in `results/reports/stage11_simulation_report.txt`.
+
+Stage 11 independently passed final Windows MATLAB verification. Targeted
+tests passed **8**, with 0 failed and 0 incomplete (6.2936 seconds); the full
+regression passed **68**, with 0 failed and 0 incomplete (86.6968 seconds).
+Code Analyzer reported zero issues across all six Stage 11 MATLAB files. The
+default simulation produced 60 samples: 32 anomalous, 28 within reference
+ranges, and 0 simulation errors. Both protected artifact SHA-256 hashes
+matched. `git diff --check` found no whitespace errors and printed only its
+LF-to-CRLF notification. Stage 11 is independently verified.
+
 ## Quick start
 
 Use MATLAB R2025b Update 3 on Windows with Statistics and Machine Learning
