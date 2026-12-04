@@ -292,6 +292,64 @@ Inference reads the saved reference artifact and does not require either CSV.
 These ranges indicate statistical unusualness only; sensor units and physical
 safety limits remain unverified. See the [Stage 8 guide](docs/sensor_anomaly_detection.md).
 
+Stage 8 checkpoint verification: **35 passed, 0 failed, 0 incomplete**.
+
+## Run Stage 9 explainable prediction
+
+Stage 9 traverses the existing saved Decision Tree for one reading and reports
+the actual split comparisons on that selected path. It reuses the Stage 4
+preprocessing fit, converts each standardized split to a raw equivalent for
+display, and checks the terminal node, class, and scores against MATLAB
+`predict`. It also runs Stage 8 statistical anomaly analysis as a separate
+result; anomalies do not alter the model prediction.
+
+```matlab
+run_stage9
+run_stage9([800,3.3,6.6,2.3,77.6,78.4])
+run_stage9([1000,6.6,12,5,90,100])
+run_stage9_demo
+results = runtests('tests/testEngineExplainability.m'); disp(results); assertSuccess(results)
+results = runtests('tests'); disp(results); assertSuccess(results)
+```
+
+The reusable interface is `explainEnginePrediction(reading)`. Its output keeps
+`prediction`, `explainability`, and `anomalyAnalysis` separate for future
+dashboard integration. `extractDecisionTreePath` reports ordered branches,
+including repeated feature evaluations. Branch comparisons use standardized
+values and the learned tree thresholds; raw threshold values are display
+equivalents derived from the saved mean and effective scale.
+
+Decision paths describe model behavior, not causal importance or mechanical
+diagnosis. The 5th/95th percentile ranges are statistical references, and tree
+cuts are learned decision boundaries; neither are manufacturer safety limits.
+Classification scores are uncalibrated. Physical meanings of Class 0 and Class
+1 remain unverified. See the [Stage 9 design guide](docs/decision_tree_explainability.md).
+
+Final independent Windows MATLAB verification passed after the analyzer
+cleanup: the default run and demonstration passed, Stage 9 tests were **13
+passed, 0 failed, 0 incomplete** (14.5978 seconds), and the full suite was **48
+passed, 0 failed, 0 incomplete** (50.2542 seconds), including all 35 earlier
+tests. MATLAB Code Analyzer reported zero warnings across all seven Stage 9
+MATLAB files; all five previously reported warnings are resolved. Stage 9
+independent technical verification: **PASS**.
+
+- Case A predicted Class 1 with scores 0.3990863787375495 and
+  0.6009136212624505, followed path `1 → 3 → 7 → 12`, and had zero statistical
+  anomalies.
+- Case B predicted Class 0 with scores 0.5749405233941324 and
+  0.4250594766058677, followed path `1 → 3 → 7 → 13 → 19`, and had four
+  statistical anomalies. Its anomalous and visited-feature overlap was
+  `lub_oil_temp`.
+
+Both leaves matched MATLAB `predict`. Equality at the standardized root split
+selected right child 3 and terminal leaf 12. `coolant_pressure` is absent from
+learned tree splits but remains monitored independently by Stage 8. Full case
+details and artifact hashes are recorded in
+`results/reports/stage9_explainability_report.txt`.
+
+The original model SHA-256 matched `03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA`; the Stage 8 reference artifact SHA-256 matched `2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB`. `git diff --check` reported no whitespace errors. Full test, case, and artifact details are in
+`results/reports/stage9_explainability_report.txt`.
+
 ## Run Stage 7 verification
 
 With the saved final artifact and both raw CSVs present, run from normal

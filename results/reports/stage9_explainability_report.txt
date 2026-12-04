@@ -1,0 +1,71 @@
+Stage 9 Explainable Prediction Verification Report
+
+Baseline
+Approved Stage 8 checkpoint: c7cc63052e18f124a995cfd1120f13d2f6246934
+Working tree at initial inspection: clean
+
+Artifact integrity
+Model SHA-256 before final cleanup: 03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA
+Model SHA-256 after final cleanup: 03FA2C76B0A1562B4FF80A3DC8AC1EB96FAD6A1C23599ABDE882D998CD74D7FA
+Stage 8 reference artifact SHA-256 before final cleanup: 2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB
+Stage 8 reference artifact SHA-256 after final cleanup: 2AAFD5972BC58EEE978A8B933D1EAC57FEDB1EF48BC53508824F54BB77AB2ADB
+The before and after SHA-256 values match for both MAT artifacts; their bytes, including saved thresholds, are unchanged.
+
+Final independent runtime verification after cleanup
+The following results were independently verified in Windows MATLAB after the final source-only Code Analyzer cleanup.
+Default Stage 9 execution: PASS.
+Complete Stage 9 demonstration: PASS.
+Stage 9 targeted suite: 13 passed, 0 failed, 0 incomplete; 14.5978 seconds.
+Full regression suite: 48 passed, 0 failed, 0 incomplete; 50.2542 seconds.
+All 35 previous-stage tests passed.
+Stage 9 independent technical verification: PASS.
+
+Saved model metadata and complete-tree predictors
+Tree type: CompactClassificationTree; 27 total nodes, 13 branches, 14 leaves.
+Feature order: engine_rpm, lub_oil_pressure, fuel_pressure, coolant_pressure, lub_oil_temp, coolant_temp.
+Features used by complete tree: engine_rpm, lub_oil_pressure, fuel_pressure, lub_oil_temp, coolant_temp.
+Feature unused by complete tree: coolant_pressure. It remains independently monitored by Stage 8.
+
+Case A: [800, 3.3, 6.6, 2.3, 77.6, 78.4]
+Prediction: Class 1.
+Scores in Class 0, Class 1 order: 0.3990863787375495, 0.6009136212624505 (uncalibrated model scores).
+Decision path: 1 -> 3 -> 7 -> 12. Terminal leaf: 12. Comparisons: 3.
+Unique visited features: engine_rpm, fuel_pressure.
+Statistical anomalies: 0.
+Terminal leaf independently matched MATLAB predict.
+
+Case B: [1000, 6.6, 12, 5, 90, 100]
+Prediction: Class 0.
+Scores in Class 0, Class 1 order: 0.5749405233941324, 0.4250594766058677 (uncalibrated model scores).
+Decision path: 1 -> 3 -> 7 -> 13 -> 19. Terminal leaf: 19. Comparisons: 4.
+Unique visited features: engine_rpm, fuel_pressure, lub_oil_temp.
+Statistical anomalies: 4: lub_oil_pressure HIGH, coolant_pressure HIGH, lub_oil_temp HIGH, coolant_temp HIGH.
+Overlap between anomalous and visited features: lub_oil_temp only. This overlap is descriptive, not a cause.
+Terminal leaf independently matched MATLAB predict.
+
+Path consistency and boundary verification
+Equality at the standardized root split routed through right child 3 to leaf 12, matching MATLAB predict.
+The independently verified Stage 9 test suite included the fixed-seed 1,000-vector path comparison.
+
+Code Analyzer after cleanup
+MATLAB Code Analyzer reported zero warnings across all seven Stage 9 MATLAB files. All five previously reported messages are resolved: four obsolete warning-suppression directives were removed, and one unused test variable assignment was removed. Cleanup objects and test assertions remain.
+
+Known limitations
+Class 0 and Class 1 physical meanings are unverified. Classification scores are uncalibrated. Statistical reference ranges and learned split thresholds do not confirm mechanical damage and are not manufacturer safety limits. Model paths do not establish causality or feature importance. Sensor units and physical operating conditions are unverified.
+
+Post-cleanup verification items
+None. Independent Stage 9 runtime, targeted tests, full regression, Code Analyzer, and artifact integrity verification passed.
+
+Final repository review
+git diff --check: passed for tracked changes; new files reviewed for trailing whitespace.
+Dashboard, dataset, model, and reference artifact files are not modified in git status. No commit or push was made.
+
+Independent Windows CMD verification
+cd /d "C:\Machine Learning-Based Engine Health Monitoring"
+matlab -wait -batch "run_stage9"
+matlab -wait -batch "run_stage9_demo"
+matlab -wait -batch "run_stage9([800,3.3,6.6,2.3,77.6,78.4])"
+matlab -wait -batch "run_stage9([1000,6.6,12,5,90,100])"
+matlab -wait -batch "results = runtests('tests/testEngineExplainability.m'); disp(results); assertSuccess(results)"
+matlab -wait -batch "results = runtests('tests'); disp(results); assertSuccess(results)"
+matlab -wait -batch "files = {'run_stage9.m','run_stage9_demo.m','src/explainability/convertDecisionThresholdToRaw.m','src/explainability/extractDecisionTreePath.m','src/explainability/generateDecisionExplanation.m','src/explainability/explainEnginePrediction.m','tests/testEngineExplainability.m'}; for k=1:numel(files), disp(files{k}); disp(checkcode(files{k},'-id')); end"
