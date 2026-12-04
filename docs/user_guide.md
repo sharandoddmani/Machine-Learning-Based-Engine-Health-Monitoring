@@ -39,6 +39,29 @@ The values are illustrative and represent no verified physical engine state.
 The classes identify the dataset's numeric labels. The scores are model
 outputs in class order and have no established probability calibration.
 
+## Stage 12 virtual CAN demonstration
+
+Install Vehicle Network Toolbox and confirm its license is available. Stage 12
+uses MathWorks Virtual 1, channel 1 for transmission and channel 2 for
+reception; no physical CAN interface is required. From the project folder run
+`run_stage12` for 60 seeded samples, or `run_stage12_demo` for the same default
+run. Every row is reconstructed from seven CAN frames before it is passed to
+the model and anomaly analysis. The function returns transport counts, exact
+reconstructed readings, and normal Stage 11 explanations and alert messages.
+See the [CAN architecture and frame protocol](stage12_can_architecture.md) for
+the protocol details and [verification report](../results/reports/stage12_verification_report.md)
+for the independent results and test-coverage review. Stage 12 is independently
+verified and accepted. Final independent Windows MATLAB verification passed
+22 targeted tests (0 failed, 0 incomplete; 6.5983 seconds) and 90 full
+regression tests (0 failed, 0 incomplete; 89.1672 seconds), with zero Code
+Analyzer issues across all six Stage 12 MATLAB files. The default simulation
+and demonstration each produced 60 generated and reconstructed samples and
+420 transmitted and received frames (seven per sample; 100% delivery), with 32
+anomalous samples, 28 within-reference samples, and zero transport errors,
+unexpected duplicates, incomplete samples, or ML inference errors. Virtual 1
+cannot emit CAN error frames; the decoder's error-flag rejection is tested at
+the decoder boundary as documented in the report.
+
 ## Dashboard
 
 1. Run `run_stage6` from MATLAB.

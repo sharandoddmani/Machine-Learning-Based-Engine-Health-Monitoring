@@ -33,6 +33,31 @@ ranges, and 0 simulation errors. Both protected artifact SHA-256 hashes
 matched. `git diff --check` found no whitespace errors and printed only its
 LF-to-CRLF notification. Stage 11 is independently verified.
 
+## Stage 12: virtual CAN sensor acquisition
+
+Stage 12 sends each Stage 11 generated sample over genuine Vehicle Network
+Toolbox channels on MathWorks Virtual 1 (transmit channel 1, receive channel 2).
+The receiver validates and reconstructs the complete seven-frame transaction
+before calling the existing ML, statistical anomaly, explanation, and alert
+pipeline. `run_stage12` and `run_stage12_demo` run the default 60-sample
+demonstration. The protocol and verification commands are in
+[Stage 12 CAN architecture](docs/stage12_can_architecture.md). Runtime
+verification status is recorded in
+`results/reports/stage12_verification_report.md`.
+
+Stage 12 is independently verified and accepted. Final independent Windows
+MATLAB verification passed 22 targeted tests (0 failed, 0 incomplete; 6.5983
+seconds) and 90 full regression tests (0 failed, 0 incomplete; 89.1672
+seconds). Code Analyzer reported zero issues across all six Stage 12 MATLAB
+files. The default simulation and demonstration passed with 60 generated and
+reconstructed samples, 420 transmitted and received frames (seven per sample),
+100% frame delivery, 32 anomalous samples, 28 within-reference samples, and
+zero transport errors, unexpected duplicates, incomplete samples, or ML
+inference errors. See the [Stage 12 verification report](results/reports/stage12_verification_report.md)
+for coverage, protected artifact hashes, and the documented Virtual 1
+error-frame limitation. Earlier 4-test/72-test results are retained there as
+historical baseline evidence.
+
 ## Quick start
 
 Use MATLAB R2025b Update 3 on Windows with Statistics and Machine Learning
