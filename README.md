@@ -1,5 +1,53 @@
 ﻿# Machine Learning-Based Engine Health Monitoring Using MATLAB
 
+## Final project status (Stage 15)
+
+This project is a MATLAB software simulation for monitoring six engine sensor values. A saved Decision Tree predicts numeric dataset labels; independent percentile checks flag individual readings; automatic readings travel through genuine MathWorks Virtual 1 CAN channels before inference. The dashboard supports manual readings, six graphs, runtime scenario injection, optional Windows SAPI voice alerts, and CSV session logging.
+
+**Final verification:** 142 regression tests passed, 0 failed and 0 incomplete. Code Analyzer scanned 81 MATLAB files and reported 0 issues. The deterministic 60-sample CAN integration reconstructed all 60 samples and delivered 420 TX and 420 RX frames, with 32 anomalous and 28 within-reference samples and zero duplicates, incomplete samples, transport errors, or ML inference errors. Both protected artifacts match the accepted SHA-256 values. See the [Stage 15 verification report](results/reports/stage15_final_verification_report.md).
+
+### Requirements and launch
+
+- MATLAB R2025b Update 3 on Windows.
+- Statistics and Machine Learning Toolbox for classification and training/evaluation.
+- Vehicle Network Toolbox and MathWorks Virtual 1 channels for automatic CAN monitoring.
+- Windows SAPI is optional for voice alerts. Simulink is not used.
+
+The saved model and reference ranges in `data/processed/` are local ignored artifacts. Follow the [reproducibility guide](docs/reproducibility_guide.md) to obtain publisher CSVs and regenerate them if needed. In Windows CMD:
+
+```cmd
+cd /d "C:\Machine Learning-Based Engine Health Monitoring"
+matlab
+```
+
+At the MATLAB prompt, launch the full dashboard with `app = run_stage14;`.
+The [demonstration guide](docs/final_demonstration_guide.md) provides a 5–10 minute walkthrough. `matlab -wait -batch "run_stage12"` runs the deterministic non-UI CAN demonstration.
+
+### Verified model performance
+
+The final Decision Tree uses six standardized features, `MaxNumSplits=30`, Gini criterion, minimum leaf size 1, and empirical priors. On 3,907 held-out publisher test rows it achieved accuracy **0.659841**, macro F1 **0.596498**, and balanced accuracy **0.597122**. The confusion matrix (actual rows, predicted columns, class order `[0,1]`) is `[515 929; 400 2063]`. The majority Class 1 baseline scored 0.630407 accuracy, 0.386656 macro F1, and 0.500000 balanced accuracy. The publisher does not verify the physical meaning of either class.
+
+### Completed features and limitations
+
+- Manual input and automatic seeded monitoring; all six sensor graphs.
+- Model predictions, decision-path explanations, independent statistical anomaly checks, and inspection suggestions.
+- Seven-frame genuine Virtual 1 transmission and reception before inference.
+- Runtime scenario, severity, and duration selection; automatic expiry/recovery and manual cancellation.
+- Optional voice alerts, alert history, `%.17g` CSV logging, session summaries, and lifecycle controls.
+
+This is not physical CAN hardware validation, confirmed physical engine fault diagnosis, an automotive cybersecurity intrusion detector, or a certified safety system. Sensor units, label meanings, and split independence are not fully established. Percentile ranges are not safety limits. Physical hardware and a Simulink model are future scope, not implemented features.
+
+### Final documentation
+
+- [Demonstration guide](docs/final_demonstration_guide.md)
+- [System architecture](docs/final_system_architecture.md)
+- [Viva guide](docs/project_viva_guide.md)
+- [Reproducibility guide](docs/reproducibility_guide.md)
+- [Stage 15 verification report](results/reports/stage15_final_verification_report.md)
+- [Final model evaluation](results/reports/final_model_evaluation.txt)
+- [Dataset provenance](docs/dataset_provenance.txt)
+- [Model limitations](docs/model_limitations.md)
+
 This academic project compares supervised classifiers on six engine sensor
 features. It includes dataset verification, preprocessing and EDA, candidate
 training, held-out evaluation, command-window prediction, and a native MATLAB
