@@ -150,7 +150,7 @@ for k = 1:numel(names)
     else
         info.categorical{end+1} = name;
     end
-    if ~isempty(observed) && numel(unique(observed)) == 1
+    if ~isempty(observed) && isscalar(unique(observed))
         say(file, '    Constant among nonmissing values.\n');
         info.clean = false;
     end

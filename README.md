@@ -58,6 +58,12 @@ for coverage, protected artifact hashes, and the documented Virtual 1
 error-frame limitation. Earlier 4-test/72-test results are retained there as
 historical baseline evidence.
 
+## Stage 14: scenario injection and session logging
+
+**Stage 14 is complete and accepted.** Run `app = run_stage14;` for the Stage 13 dashboard with runtime synthetic sensor injection and optional session CSV recording. Injection uses genuine MathWorks Virtual 1 software CAN; it does not require or validate physical CAN hardware. Severity is defined as 0.25, 0.50, or 1.00 times the learned reference interval width and does not represent physical damage severity or a safety limit. Use `run_stage14_demo` for the deterministic 10-sample example. See [Stage 14 architecture](docs/stage14_architecture.md), the [scenario guide](docs/scenario_injection_user_guide.md), [CSV schema](docs/csv_logging_schema.md), and the [final verification report](results/reports/stage14_verification_report.md). Runtime session CSVs are stored under `results/sessions/`, which is excluded from Git.
+
+Automated acceptance: Stage 14 passed **25/25 tests twice in one MATLAB process**; the full regression passed **142/142**; Code Analyzer scanned 81 MATLAB files with **0 issues**; and the sequential CAN isolation reproducer passed **5/5 repetitions**. The deterministic integration generated and reconstructed 60 samples and exchanged 420 TX and 420 RX frames, with 32 anomalous and 28 within-reference samples and zero transport, duplicate, incomplete-sample, or ML inference errors. User-confirmed desktop acceptance included a 60-second mixed-scenario run, complete history on all six graphs, exact 60-row CSV logging, live injection/recovery/cancellation, working Pause/Resume/Stop/Reset, audible voice alerts, and the scrollable control panel. These results validate the software simulation workflow only; physical engine diagnosis and physical CAN hardware are not validated.
+
 ## Quick start
 
 Use MATLAB R2025b Update 3 on Windows with Statistics and Machine Learning

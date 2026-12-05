@@ -39,3 +39,6 @@ secrets.json
 
 # Regenerable Stage 4 figures
 /results/figures/stage4_*.png
+
+# Runtime session recordings
+/results/sessions/
